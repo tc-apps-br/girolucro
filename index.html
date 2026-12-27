@@ -1,0 +1,463 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>GiroLucro — lucro real do motorista</title>
+<meta name="description" content="Ganhos, combustível, manutenção e aluguel: lucro líquido, R$/km e meta diária do motorista de app.">
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Archivo:wght@600;700;800;900&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
+:root{--bg:#111418;--surface:#1A1E24;--surface2:#22272F;--border:#2C333D;--ink:#F4F1EA;--muted:#A7ADB8;--soft:#767E8B;--amber:#E5A93C;--amber2:#C98A24;--amber-soft:rgba(229,169,60,.14);--profit:#27B376;--profit-soft:rgba(39,179,118,.14);--danger:#E05B4B;--danger-soft:rgba(224,91,75,.14);--display:'Archivo',system-ui,-apple-system,sans-serif;--ui:'Plus Jakarta Sans',system-ui,-apple-system,sans-serif;--r:16px}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+body{font-family:var(--ui);background:var(--bg);color:var(--ink);line-height:1.5;padding-bottom:92px;font-variant-numeric:tabular-nums}
+header{background:linear-gradient(160deg,#171B21,#111418 70%);padding:22px 16px 30px;border-bottom:1px solid var(--border);position:relative;overflow:hidden}
+header::after{content:"";position:absolute;top:-70px;right:-50px;width:190px;height:190px;background:radial-gradient(circle,rgba(229,169,60,.30),transparent 70%);pointer-events:none}
+.wrap{max-width:520px;margin:0 auto;padding:0 16px;position:relative;z-index:2}
+.eyebrow{font-size:.68rem;font-weight:800;letter-spacing:.14em;color:var(--amber);text-transform:uppercase}
+h1{font-family:var(--display);font-size:2rem;font-weight:900;letter-spacing:-.02em;line-height:1.05}
+h1 span{color:var(--amber)}
+.sub{color:var(--muted);font-size:.88rem;margin-top:4px}
+main{max-width:520px;margin:-14px auto 0;padding:0 16px;position:relative;z-index:3}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:var(--r);padding:16px;margin-bottom:14px;box-shadow:0 8px 24px rgba(0,0,0,.35);animation:fade .24s ease}
+@keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.hero{background:linear-gradient(145deg,#1D232B,#14181E);border-color:#3A3423;text-align:center;padding:22px 16px}
+.hero .label{font-size:.74rem;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+.hero .value{font-family:var(--display);font-size:2.7rem;font-weight:900;color:var(--profit);line-height:1.1}
+.hero .value.neg{color:var(--danger)}
+.hero .detail{color:var(--muted);font-size:.84rem}
+.meta-bar{height:12px;background:var(--surface2);border-radius:999px;overflow:hidden;margin:12px 0 6px}
+.meta-fill{height:100%;background:linear-gradient(90deg,var(--amber2),var(--amber));border-radius:999px;transition:width .4s ease;min-width:0}
+.meta-row{display:flex;justify-content:space-between;font-size:.8rem;color:var(--muted)}
+.meta-row b{color:var(--amber)}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px}
+.stat{background:var(--surface);border:1px solid var(--border);border-radius:var(--r);padding:14px}
+.stat .k{font-size:.72rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--soft)}
+.stat .v{font-family:var(--display);font-size:1.35rem;font-weight:800;margin-top:2px}
+.stat .v.green{color:var(--profit)} .stat .v.amber{color:var(--amber)} .stat .v.red{color:var(--danger)}
+h2{font-family:var(--display);font-size:1.12rem;font-weight:800;margin-bottom:4px}
+.desc{font-size:.82rem;color:var(--muted);margin-bottom:12px}
+.quick{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px}
+button{font-family:var(--ui);font-weight:800;font-size:.95rem;border:none;border-radius:12px;cursor:pointer;transition:transform .12s ease,background .2s ease}
+button:active{transform:scale(.97)}
+.btn-ganho{height:54px;background:var(--profit);color:#fff;box-shadow:0 8px 18px rgba(39,179,118,.28)}
+.btn-gasto{height:54px;background:var(--amber);color:#1A1405;box-shadow:0 8px 18px rgba(229,169,60,.28)}
+.btn-primary{width:100%;height:50px;background:var(--amber);color:#1A1405}
+.btn-sec{width:100%;height:48px;background:var(--surface2);color:var(--ink);border:1px solid var(--border)}
+.btn-danger-ghost{background:transparent;color:var(--danger);font-size:.82rem;padding:6px 10px}
+.field{margin-bottom:12px}
+label{display:block;font-size:.8rem;font-weight:700;color:var(--muted);margin-bottom:6px}
+input,select{width:100%;height:50px;padding:0 14px;font-family:var(--ui);font-size:1rem;color:var(--ink);background:var(--surface2);border:1.5px solid transparent;border-radius:12px;outline:none;font-variant-numeric:tabular-nums}
+input:focus,select:focus{border-color:var(--amber);box-shadow:0 0 0 3px var(--amber-soft)}
+input::placeholder{color:var(--soft)}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.tipo{display:grid;grid-template-columns:1fr 1fr;gap:6px;background:var(--surface2);padding:6px;border-radius:12px;margin-bottom:12px}
+.tipo button{height:44px;background:transparent;color:var(--muted)}
+.tipo button.on-ganho{background:var(--profit);color:#fff}
+.tipo button.on-gasto{background:var(--amber);color:#1A1405}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
+.chip{padding:9px 13px;border-radius:999px;background:var(--surface2);border:1px solid var(--border);color:var(--muted);font-size:.84rem;font-weight:700}
+.chip.on{background:var(--amber-soft);border-color:var(--amber);color:var(--amber)}
+.item{display:flex;align-items:center;gap:12px;padding:12px 14px;background:var(--surface2);border:1px solid var(--border);border-radius:12px;margin-bottom:9px}
+.item .info{flex:1;min-width:0}
+.item .name{font-weight:700;font-size:.93rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.item .meta{font-size:.76rem;color:var(--muted)}
+.item .amt{font-family:var(--display);font-weight:800;white-space:nowrap}
+.amt.pos{color:var(--profit)} .amt.neg{color:var(--danger)}
+.icon-btn{background:transparent;color:var(--muted);font-size:1rem;padding:6px}
+.empty{text-align:center;padding:28px 16px;background:var(--surface2);border:1.5px dashed var(--border);border-radius:var(--r)}
+.empty .ic{font-size:1.8rem;color:var(--amber);margin-bottom:6px}
+.empty .t{font-weight:800}
+.empty .x{font-size:.82rem;color:var(--muted);max-width:280px;margin:4px auto 0}
+table{width:100%;border-collapse:collapse;font-size:.86rem}
+th{text-align:left;color:var(--soft);font-size:.7rem;text-transform:uppercase;letter-spacing:.06em;padding:6px 4px}
+td{padding:8px 4px;border-top:1px solid var(--border)}
+td.num,th.num{text-align:right}
+.bars{display:flex;align-items:flex-end;gap:8px;height:110px;margin:10px 0 4px}
+.bar-col{flex:1;display:flex;flex-direction:column;align-items:center;gap:5px;height:100%;justify-content:flex-end}
+.bar{width:100%;max-width:34px;border-radius:7px 7px 3px 3px;background:var(--amber);min-height:3px}
+.bar.green{background:var(--profit)} .bar.red{background:var(--danger)}
+.bar-col span{font-size:.7rem;color:var(--muted);font-weight:700}
+nav{position:fixed;left:0;right:0;bottom:0;background:rgba(20,24,30,.97);border-top:1px solid var(--border);z-index:10;padding-bottom:env(safe-area-inset-bottom)}
+nav .inner{max-width:520px;margin:0 auto;display:grid;grid-template-columns:repeat(4,1fr)}
+nav button{background:transparent;color:var(--soft);font-size:.74rem;font-weight:800;padding:10px 4px 12px;border-radius:0}
+nav button .ic{display:block;font-size:1.15rem;margin-bottom:1px}
+nav button.on{color:var(--amber)}
+.view{display:none}.view.on{display:block}
+.toast{position:fixed;left:50%;bottom:96px;transform:translateX(-50%) translateY(20px);background:var(--profit);color:#fff;font-weight:800;font-size:.88rem;padding:12px 20px;border-radius:999px;opacity:0;pointer-events:none;transition:.3s;z-index:20;box-shadow:0 10px 24px rgba(0,0,0,.4)}
+.toast.show{opacity:1;transform:translateX(-50%)}
+.foot{text-align:center;color:var(--soft);font-size:.74rem;padding:8px 0 4px}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+<div class="eyebrow">TC Apps · Mini App</div>
+<h1>Giro<span>Lucro</span></h1>
+<p class="sub">Rodou quanto? Sobrou quanto? Lucro real do motorista, sem chute.</p>
+</div></header>
+<main>
+<!-- PAINEL -->
+<section class="view on" id="view-painel">
+  <div class="card hero">
+    <div class="label">Lucro líquido hoje</div>
+    <div class="value" id="hoje-lucro">R$ 0,00</div>
+    <div class="detail" id="hoje-detail">Nenhum lançamento hoje ainda.</div>
+    <div class="meta-bar"><div class="meta-fill" id="meta-fill" style="width:0%"></div></div>
+    <div class="meta-row"><span id="meta-pct"><b>0%</b> da meta</span><span id="meta-txt">Meta: R$ 200,00</span></div>
+  </div>
+  <div class="quick">
+    <button class="btn-ganho" id="quick-ganho">+ Ganho</button>
+    <button class="btn-gasto" id="quick-gasto">− Gasto</button>
+  </div>
+  <div class="grid2">
+    <div class="stat"><div class="k">Ganhos hoje</div><div class="v green" id="hoje-ganhos">R$ 0,00</div></div>
+    <div class="stat"><div class="k">Gastos hoje</div><div class="v red" id="hoje-gastos">R$ 0,00</div></div>
+    <div class="stat"><div class="k">Lucro por km</div><div class="v amber" id="hoje-rkm">—</div></div>
+    <div class="stat"><div class="k">Km rodados</div><div class="v" id="hoje-km">0 km</div></div>
+  </div>
+  <div class="card">
+    <h2>Resumo da semana</h2>
+    <p class="desc" id="semana-labelo">Segunda a domingo</p>
+    <div class="bars" id="semana-bars"></div>
+    <div id="semana-resumo"></div>
+  </div>
+  <div class="card">
+    <h2>Últimos lançamentos</h2>
+    <p class="desc">Toque no lápis para corrigir.</p>
+    <div id="ultimos"></div>
+  </div>
+</section>
+
+<!-- LANÇAR -->
+<section class="view" id="view-lancar">
+  <div class="card">
+    <h2 id="form-title">Lançar agora</h2>
+    <p class="desc">Ganho da corrida ou gasto do dia — leva 10 segundos.</p>
+    <div class="tipo">
+      <button type="button" id="tipo-ganho">+ Ganho</button>
+      <button type="button" id="tipo-gasto">− Gasto</button>
+    </div>
+    <label>Categoria</label>
+    <div class="chips" id="cat-chips"></div>
+    <div class="row2">
+      <div class="field"><label for="f-valor">Valor (R$)</label><input id="f-valor" inputmode="decimal" placeholder="0,00"></div>
+      <div class="field"><label for="f-km">Km rodados (opcional)</label><input id="f-km" inputmode="decimal" placeholder="0"></div>
+    </div>
+    <div class="row2">
+      <div class="field"><label for="f-data">Data</label><input id="f-data" type="date"></div>
+      <div class="field"><label for="f-litros">Litros (combustível)</label><input id="f-litros" inputmode="decimal" placeholder="0,0"></div>
+    </div>
+    <div class="field"><label for="f-nota">Observação (opcional)</label><input id="f-nota" placeholder="Ex.: corrida aeroporto, tanque cheio"></div>
+    <button class="btn-primary" id="btn-salvar">Salvar lançamento</button>
+    <div style="height:10px"></div>
+    <button class="btn-sec" id="btn-cancelar" style="display:none">Cancelar edição</button>
+  </div>
+</section>
+
+<!-- SEMANA -->
+<section class="view" id="view-semana">
+  <div class="card">
+    <h2>Sua semana em números reais</h2>
+    <p class="desc" id="semana2-labelo"></p>
+    <div class="grid2">
+      <div class="stat"><div class="k">Lucro da semana</div><div class="v green" id="sem-lucro">R$ 0,00</div></div>
+      <div class="stat"><div class="k">Lucro por km</div><div class="v amber" id="sem-rkm">—</div></div>
+      <div class="stat"><div class="k">Ganhos</div><div class="v" id="sem-ganhos">R$ 0,00</div></div>
+      <div class="stat"><div class="k">Gastos</div><div class="v red" id="sem-gastos">R$ 0,00</div></div>
+    </div>
+    <div id="semana-tabela"></div>
+  </div>
+  <div class="card">
+    <h2>Para onde foi o dinheiro</h2>
+    <p class="desc">Gastos da semana por categoria.</p>
+    <div id="semana-cats"></div>
+  </div>
+</section>
+
+<!-- MAIS -->
+<section class="view" id="view-mais">
+  <div class="card">
+    <h2>Histórico</h2>
+    <p class="desc">Todos os lançamentos, do mais novo ao mais antigo.</p>
+    <div class="field"><input id="busca" placeholder="Buscar categoria ou observação"></div>
+    <div id="historico"></div>
+  </div>
+  <div class="card">
+    <h2>Ajustes</h2>
+    <p class="desc">Meta diária e aluguel semanal do carro.</p>
+    <div class="row2">
+      <div class="field"><label for="cfg-meta">Meta diária (R$)</label><input id="cfg-meta" inputmode="decimal"></div>
+      <div class="field"><label for="cfg-aluguel">Aluguel semanal (R$)</label><input id="cfg-aluguel" inputmode="decimal" placeholder="0,00"></div>
+    </div>
+    <button class="btn-primary" id="btn-cfg">Salvar ajustes</button>
+    <div style="height:10px"></div>
+    <button class="btn-sec" id="btn-aluguel">Lançar aluguel da semana hoje</button>
+  </div>
+  <div class="card">
+    <h2>Backup dos seus dados</h2>
+    <p class="desc">Os dados ficam só neste aparelho. Exporte o backup para não perder nada ao trocar de celular.</p>
+    <button class="btn-sec" id="btn-export">Exportar backup (JSON)</button>
+    <div style="height:10px"></div>
+    <button class="btn-sec" id="btn-import">Importar backup</button>
+    <input type="file" id="file-import" accept="application/json,.json" style="display:none">
+    <div style="height:14px"></div>
+    <button class="btn-danger-ghost" id="btn-apagar">Apagar todos os dados</button>
+  </div>
+  <p class="foot">GiroLucro · TC Apps · dados só no seu aparelho</p>
+</section>
+</main>
+
+<nav><div class="inner">
+<button data-view="painel" class="on"><span class="ic">◎</span>Painel</button>
+<button data-view="lancar"><span class="ic">＋</span>Lançar</button>
+<button data-view="semana"><span class="ic">▦</span>Semana</button>
+<button data-view="mais"><span class="ic">☰</span>Mais</button>
+</div></nav>
+<div class="toast" id="toast"></div>
+
+<script>
+'use strict';
+/* ===== Cálculos puros (testáveis) ===== */
+function parseMoney(s){
+  if(typeof s==='number') return isFinite(s)?s:NaN;
+  if(!s) return NaN;
+  s=String(s).trim().replace(/[R$\s]/g,'');
+  if(!s) return NaN;
+  if(s.indexOf(',')>=0) s=s.replace(/\./g,'').replace(',','.');
+  var n=Number(s);
+  return isFinite(n)?n:NaN;
+}
+function fmt(n){
+  var neg=n<0; n=Math.abs(n||0);
+  var parts=n.toFixed(2).split('.');
+  parts[0]=parts[0].replace(/\B(?=(\d{3})+(?!\d))/g,'.');
+  return (neg?'−R$ ':'R$ ')+parts[0]+','+parts[1];
+}
+function isoLocal(d){
+  var p=function(x){return String(x).padStart(2,'0')};
+  return d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate());
+}
+function weekRange(refIso){
+  var d=new Date(refIso+'T12:00:00');
+  var dow=(d.getDay()+6)%7; /* seg=0 */
+  var start=new Date(d); start.setDate(d.getDate()-dow);
+  var end=new Date(start); end.setDate(start.getDate()+6);
+  return {start:isoLocal(start),end:isoLocal(end)};
+}
+function summarize(entries,startIso,endIso){
+  var ganhos=0,gastos=0,km=0,litros=0,count=0,porCat={};
+  entries.forEach(function(e){
+    if(e.date<startIso||e.date>endIso) return;
+    count++;
+    km+=Number(e.km)||0; litros+=Number(e.litros)||0;
+    if(e.type==='ganho') ganhos+=Number(e.amount)||0;
+    else { gastos+=Number(e.amount)||0; porCat[e.cat]=(porCat[e.cat]||0)+(Number(e.amount)||0); }
+  });
+  var lucro=ganhos-gastos;
+  return {ganhos:ganhos,gastos:gastos,lucro:lucro,km:km,litros:litros,count:count,porCat:porCat,
+    lucroPorKm:km>0?lucro/km:null, ganhoPorKm:km>0?ganhos/km:null};
+}
+function metaPct(lucro,meta){ if(!meta||meta<=0) return 0; return Math.max(0,Math.min(100,lucro/meta*100)); }
+function validateBackup(obj){
+  if(!obj||typeof obj!=='object'||!Array.isArray(obj.entries)) return false;
+  return obj.entries.every(function(e){
+    return e&&typeof e.date==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(e.date)
+      &&(e.type==='ganho'||e.type==='gasto')&&isFinite(Number(e.amount))&&Number(e.amount)>0
+      &&typeof e.cat==='string'&&e.cat.length>0;
+  });
+}
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+window.GiroCalc={parseMoney:parseMoney,fmt:fmt,isoLocal:isoLocal,weekRange:weekRange,summarize:summarize,metaPct:metaPct,validateBackup:validateBackup,esc:esc};
+
+/* ===== Estado ===== */
+var KEY='girolucro_v1';
+var CATS={ganho:['Uber','99','inDrive','Bônus','Gorjeta','Outro ganho'],
+          gasto:['Combustível','Manutenção','Aluguel','Lavagem','Pedágio','Alimentação','Outro gasto']};
+var state={entries:[],settings:{meta:200,aluguel:0}};
+try{var raw=localStorage.getItem(KEY); if(raw){var p=JSON.parse(raw); if(validateBackup(p)){state.entries=p.entries; if(p.settings)state.settings=Object.assign(state.settings,p.settings);}}}catch(e){}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(state))}catch(e){}}
+var $=function(id){return document.getElementById(id)};
+var formType='ganho', formCat=CATS.ganho[0], editingId=null;
+function toast(msg){var t=$('toast');t.textContent=msg;t.classList.add('show');setTimeout(function(){t.classList.remove('show')},2200)}
+function todayIso(){return isoLocal(new Date())}
+function fmtDate(iso){var p=iso.split('-');return p[2]+'/'+p[1]+'/'+p[0]}
+
+/* ===== Render ===== */
+function itemHtml(e){
+  var pos=e.type==='ganho';
+  var meta=fmtDate(e.date)+(e.km?' · '+String(e.km).replace('.',',')+' km':'')+(e.litros?' · '+String(e.litros).replace('.',',')+' L':'')+(e.note?' · '+esc(e.note):'');
+  return '<div class="item"><div class="info"><div class="name">'+esc(e.cat)+'</div><div class="meta">'+meta+'</div></div>'
+    +'<div class="amt '+(pos?'pos':'neg')+'">'+(pos?'+':'−')+fmt(e.amount).replace('−','')+'</div>'
+    +'<button class="icon-btn" data-edit="'+e.id+'" aria-label="Editar">✎</button>'
+    +'<button class="icon-btn" data-del="'+e.id+'" aria-label="Excluir">✕</button></div>';
+}
+function emptyHtml(t,x){return '<div class="empty"><div class="ic">✦</div><div class="t">'+t+'</div><p class="x">'+x+'</p></div>'}
+function sorted(){return state.entries.slice().sort(function(a,b){return b.date.localeCompare(a.date)||b.id-a.id})}
+
+function render(){
+  var hoje=todayIso(), wr=weekRange(hoje);
+  var d=summarize(state.entries,hoje,hoje);
+  var w=summarize(state.entries,wr.start,wr.end);
+  var meta=Number(state.settings.meta)||0;
+  var lv=$('hoje-lucro'); lv.textContent=fmt(d.lucro); lv.className='value'+(d.lucro<0?' neg':'');
+  $('hoje-detail').textContent=d.count?('Ganhos '+fmt(d.ganhos)+' − gastos '+fmt(d.gastos)+' · '+d.count+' lançamento(s) hoje'):'Nenhum lançamento hoje ainda. Toque em + Ganho para começar.';
+  var pct=metaPct(d.lucro,meta);
+  $('meta-fill').style.width=pct+'%';
+  $('meta-pct').innerHTML='<b>'+Math.round(pct)+'%</b> da meta';
+  $('meta-txt').textContent=meta>0?('Meta: '+fmt(meta)+(d.lucro>=meta?' · meta batida! 🎉':' · faltam '+fmt(meta-d.lucro))):'Defina sua meta em Mais';
+  $('hoje-ganhos').textContent=fmt(d.ganhos);
+  $('hoje-gastos').textContent=fmt(d.gastos);
+  $('hoje-rkm').textContent=d.lucroPorKm==null?'—':fmt(d.lucroPorKm)+'/km';
+  $('hoje-km').textContent=String(Math.round(d.km*10)/10).replace('.',',')+' km';
+  var lbl=fmtDate(wr.start)+' a '+fmtDate(wr.end);
+  $('semana-labelo').textContent=lbl; $('semana2-labelo').textContent=lbl;
+  /* barras */
+  var dias=['Seg','Ter','Qua','Qui','Sex','Sáb','Dom'], lucros=[], max=1;
+  for(var i=0;i<7;i++){
+    var dt=new Date(wr.start+'T12:00:00'); dt.setDate(dt.getDate()+i);
+    var s=summarize(state.entries,isoLocal(dt),isoLocal(dt));
+    lucros.push(s.lucro); max=Math.max(max,Math.abs(s.lucro));
+  }
+  $('semana-bars').innerHTML=lucros.map(function(v,i){
+    var h=Math.max(3,Math.abs(v)/max*100);
+    var cls=v<0?'bar red':(i>=5?'bar green':'bar');
+    return '<div class="bar-col"><div class="'+cls+'" style="height:'+h+'%"></div><span>'+dias[i]+'</span></div>';
+  }).join('');
+  $('semana-resumo').innerHTML='<table><tr><td>Ganhos</td><td class="num">'+fmt(w.ganhos)+'</td></tr>'
+    +'<tr><td>Gastos</td><td class="num">'+fmt(w.gastos)+'</td></tr>'
+    +'<tr><td><b>Lucro da semana</b></td><td class="num"><b>'+fmt(w.lucro)+'</b></td></tr>'
+    +'<tr><td>Km rodados</td><td class="num">'+String(Math.round(w.km*10)/10).replace('.',',')+' km</td></tr></table>';
+  $('sem-lucro').textContent=fmt(w.lucro);
+  $('sem-lucro').className='v '+(w.lucro<0?'red':'green');
+  $('sem-rkm').textContent=w.lucroPorKm==null?'—':fmt(w.lucroPorKm)+'/km';
+  $('sem-ganhos').textContent=fmt(w.ganhos);
+  $('sem-gastos').textContent=fmt(w.gastos);
+  var rows='<table><tr><th>Dia</th><th class="num">Ganhos</th><th class="num">Gastos</th><th class="num">Lucro</th><th class="num">Km</th></tr>';
+  for(var j=0;j<7;j++){
+    var d2=new Date(wr.start+'T12:00:00'); d2.setDate(d2.getDate()+j);
+    var s2=summarize(state.entries,isoLocal(d2),isoLocal(d2));
+    rows+='<tr><td>'+dias[j]+' '+fmtDate(isoLocal(d2)).slice(0,5)+'</td><td class="num">'+fmt(s2.ganhos)+'</td><td class="num">'+fmt(s2.gastos)+'</td><td class="num"><b>'+fmt(s2.lucro)+'</b></td><td class="num">'+String(Math.round(s2.km*10)/10).replace('.',',')+'</td></tr>';
+  }
+  $('semana-tabela').innerHTML=rows+'</table>';
+  var cats=Object.keys(w.porCat).sort(function(a,b){return w.porCat[b]-w.porCat[a]});
+  $('semana-cats').innerHTML=cats.length?('<table>'+cats.map(function(c){return '<tr><td>'+esc(c)+'</td><td class="num">'+fmt(w.porCat[c])+'</td></tr>'}).join('')+'</table>')
+    :emptyHtml('Nenhum gasto na semana','Combustível, manutenção e aluguel aparecem aqui.');
+  var ult=sorted().slice(0,5);
+  $('ultimos').innerHTML=ult.length?ult.map(itemHtml).join(''):emptyHtml('Nada lançado ainda','Seu primeiro ganho ou gasto aparece aqui.');
+  renderHistorico();
+  $('cfg-meta').value=String(state.settings.meta).replace('.',',');
+  $('cfg-aluguel').value=state.settings.aluguel?String(state.settings.aluguel).replace('.',','):'';
+}
+function renderHistorico(){
+  var q=($('busca').value||'').toLowerCase();
+  var list=sorted().filter(function(e){return !q||e.cat.toLowerCase().indexOf(q)>=0||(e.note||'').toLowerCase().indexOf(q)>=0});
+  $('historico').innerHTML=list.length?list.map(itemHtml).join(''):emptyHtml('Nenhum lançamento','Ajuste a busca ou lance o primeiro ganho.');
+}
+
+/* ===== Formulário ===== */
+function setType(t){
+  formType=t;
+  $('tipo-ganho').className=t==='ganho'?'on-ganho':'';
+  $('tipo-gasto').className=t==='gasto'?'on-gasto':'';
+  if(CATS[t].indexOf(formCat)<0) formCat=CATS[t][0];
+  $('cat-chips').innerHTML=CATS[t].map(function(c){
+    return '<button type="button" class="chip'+(c===formCat?' on':'')+'" data-cat="'+esc(c)+'">'+esc(c)+'</button>';
+  }).join('');
+}
+function resetForm(){
+  editingId=null; $('form-title').textContent='Lançar agora';
+  $('f-valor').value=''; $('f-km').value=''; $('f-litros').value=''; $('f-nota').value='';
+  $('f-data').value=todayIso(); $('btn-cancelar').style.display='none';
+  $('btn-salvar').textContent='Salvar lançamento';
+}
+function showView(v){
+  document.querySelectorAll('.view').forEach(function(s){s.classList.toggle('on',s.id==='view-'+v)});
+  document.querySelectorAll('nav button').forEach(function(b){b.classList.toggle('on',b.dataset.view===v)});
+  window.scrollTo(0,0);
+}
+document.querySelectorAll('nav button').forEach(function(b){b.addEventListener('click',function(){showView(b.dataset.view)})});
+$('quick-ganho').addEventListener('click',function(){resetForm();setType('ganho');showView('lancar');$('f-valor').focus()});
+$('quick-gasto').addEventListener('click',function(){resetForm();setType('gasto');showView('lancar');$('f-valor').focus()});
+$('tipo-ganho').addEventListener('click',function(){setType('ganho')});
+$('tipo-gasto').addEventListener('click',function(){setType('gasto')});
+$('cat-chips').addEventListener('click',function(ev){
+  var c=ev.target.dataset&&ev.target.dataset.cat; if(!c)return; formCat=c; setType(formType);
+});
+$('btn-salvar').addEventListener('click',function(){
+  var valor=parseMoney($('f-valor').value);
+  if(!isFinite(valor)||valor<=0){toast('Informe um valor maior que zero');$('f-valor').focus();return}
+  var km=parseMoney($('f-km').value); if(!isFinite(km)||km<0)km=0;
+  var litros=parseMoney($('f-litros').value); if(!isFinite(litros)||litros<0)litros=0;
+  var data=$('f-data').value||todayIso();
+  var entry={id:editingId||Date.now(),date:data,type:formType,cat:formCat,
+    amount:Math.round(valor*100)/100,km:km,litros:litros,note:$('f-nota').value.trim()};
+  if(editingId){
+    var i=state.entries.findIndex(function(e){return e.id===editingId});
+    if(i>=0)state.entries[i]=entry;
+    toast('Lançamento atualizado');
+  }else{state.entries.push(entry);toast(formType==='ganho'?'Ganho lançado 💰':'Gasto lançado');}
+  save(); resetForm(); setType(formType); render(); showView('painel');
+});
+$('btn-cancelar').addEventListener('click',function(){resetForm();setType(formType);showView('painel')});
+document.addEventListener('click',function(ev){
+  var ed=ev.target.dataset&&ev.target.dataset.edit, del=ev.target.dataset&&ev.target.dataset.del;
+  if(ed){
+    var e=state.entries.find(function(x){return x.id==ed}); if(!e)return;
+    editingId=e.id; formCat=e.cat; setType(e.type);
+    $('form-title').textContent='Editar lançamento';
+    $('f-valor').value=String(e.amount).replace('.',',');
+    $('f-km').value=e.km?String(e.km).replace('.',','):'';
+    $('f-litros').value=e.litros?String(e.litros).replace('.',','):'';
+    $('f-data').value=e.date; $('f-nota').value=e.note||'';
+    $('btn-cancelar').style.display='block'; $('btn-salvar').textContent='Salvar alterações';
+    showView('lancar');
+  }
+  if(del){
+    if(!confirm('Excluir este lançamento?'))return;
+    state.entries=state.entries.filter(function(x){return x.id!=del});
+    save(); render(); toast('Lançamento excluído');
+  }
+});
+$('busca').addEventListener('input',renderHistorico);
+$('btn-cfg').addEventListener('click',function(){
+  var meta=parseMoney($('cfg-meta').value), al=parseMoney($('cfg-aluguel').value);
+  if(!isFinite(meta)||meta<0){toast('Meta inválida');return}
+  state.settings.meta=meta; state.settings.aluguel=isFinite(al)&&al>0?al:0;
+  save(); render(); toast('Ajustes salvos');
+});
+$('btn-aluguel').addEventListener('click',function(){
+  var al=Number(state.settings.aluguel)||0;
+  if(al<=0){toast('Defina o aluguel semanal nos ajustes');return}
+  state.entries.push({id:Date.now(),date:todayIso(),type:'gasto',cat:'Aluguel',amount:al,km:0,litros:0,note:'Aluguel semanal'});
+  save(); render(); toast('Aluguel lançado'); showView('painel');
+});
+$('btn-export').addEventListener('click',function(){
+  var blob=new Blob([JSON.stringify(state,null,2)],{type:'application/json'});
+  var a=document.createElement('a'); a.href=URL.createObjectURL(blob);
+  a.download='girolucro-backup.json'; a.click(); URL.revokeObjectURL(a.href);
+  toast('Backup exportado');
+});
+$('btn-import').addEventListener('click',function(){$('file-import').click()});
+$('file-import').addEventListener('change',function(ev){
+  var f=ev.target.files[0]; if(!f)return;
+  var r=new FileReader();
+  r.onload=function(){
+    try{
+      var obj=JSON.parse(r.result);
+      if(!validateBackup(obj)){toast('Arquivo inválido — nada foi alterado');return}
+      if(!confirm('Substituir os dados atuais pelo backup ('+obj.entries.length+' lançamentos)?'))return;
+      state.entries=obj.entries;
+      if(obj.settings)state.settings=Object.assign(state.settings,obj.settings);
+      save(); render(); toast('Backup importado');
+    }catch(e){toast('Arquivo inválido — nada foi alterado')}
+  };
+  r.readAsText(f); ev.target.value='';
+});
+$('btn-apagar').addEventListener('click',function(){
+  if(!confirm('Apagar TODOS os lançamentos?'))return;
+  if(!confirm('Tem certeza? Isso não tem volta. Exporte o backup antes.'))return;
+  state.entries=[]; save(); render(); toast('Dados apagados');
+});
+resetForm(); setType('ganho'); render();
+</script>
+</body>
+</html>
